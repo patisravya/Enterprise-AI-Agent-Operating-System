@@ -1,7 +1,8 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppProvider, useApp } from './context/AppContext';
+import { IS_STATIC_PAGES } from './lib/api';
 import { AppShell } from './components/layout/AppShell';
 import { AuthPage } from './pages/AuthPage';
 import { AssistantPage } from './pages/AssistantPage';
@@ -67,12 +68,13 @@ const AppRoutes: React.FC = () => {
 };
 
 export default function App() {
+  const Router = IS_STATIC_PAGES ? HashRouter : BrowserRouter;
   return (
     <QueryClientProvider client={queryClient}>
       <AppProvider>
-        <BrowserRouter>
+        <Router>
           <AppRoutes />
-        </BrowserRouter>
+        </Router>
       </AppProvider>
     </QueryClientProvider>
   );

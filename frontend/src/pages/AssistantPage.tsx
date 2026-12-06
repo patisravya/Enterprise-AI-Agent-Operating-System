@@ -19,11 +19,13 @@ import {
 import { useApp } from '../context/AppContext';
 import {
   API_BASE,
+  IS_STATIC_PAGES,
   apiFetch,
   getStoredOrgId,
   getStoredToken,
   tryRefreshAccessToken,
 } from '../lib/api';
+import { staticStreamAssistantMessage } from '../lib/staticDemoAdapter';
 import { Badge, Button, ConfirmDialog, EmptyState } from '../components/ui/Primitives';
 
 const MODELS = [
@@ -248,6 +250,14 @@ export const AssistantPage: React.FC = () => {
     };
 
     try {
+      if (IS_STATIC_PAGES) {
+        await staticStreamAssistantMessage(convId, promptText, regenerate, (tok) => {
+          setStreamText((prev) => prev + tok);
+        });
+        await refetchActive();
+        queryClient.invalidateQueries({ queryKey: ['assistant-convs'] });
+        return;
+      }
       let resp = await doFetch();
       if (resp.status === 401 && (await tryRefreshAccessToken())) {
         resp = await doFetch();

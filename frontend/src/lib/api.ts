@@ -1,4 +1,7 @@
+import { staticApiFetch } from './staticDemoAdapter';
+
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+export const IS_STATIC_PAGES = import.meta.env.VITE_GITHUB_PAGES === 'true';
 
 export function getStoredToken(): string | null {
   return localStorage.getItem('contextos_token');
@@ -30,6 +33,7 @@ export function setStoredOrgId(orgId: string | null) {
 let refreshPromise: Promise<boolean> | null = null;
 
 export async function tryRefreshAccessToken(): Promise<boolean> {
+  if (IS_STATIC_PAGES) return true;
   if (refreshPromise) return refreshPromise;
   const rt = getStoredRefreshToken();
   if (!rt) return false;
@@ -77,6 +81,9 @@ export async function apiFetch<T>(
   path: string,
   options: RequestInit & { rawBody?: boolean; _retried?: boolean } = {}
 ): Promise<T> {
+  if (IS_STATIC_PAGES) {
+    return staticApiFetch<T>(path, options);
+  }
   const token = getStoredToken();
   const orgId = getStoredOrgId();
   const headers = new Headers(options.headers || {});

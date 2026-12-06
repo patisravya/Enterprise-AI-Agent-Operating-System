@@ -27,7 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { apiFetch, formatRelativeTime } from '../../lib/api';
+import { IS_STATIC_PAGES, apiFetch, formatRelativeTime } from '../../lib/api';
 import { Button, Modal, ToastContainer } from '../ui/Primitives';
 import { CommandPalette } from './CommandPalette';
 
@@ -343,6 +343,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
 
           <div className="flex items-center gap-2.5">
+            {IS_STATIC_PAGES && (
+              <span
+                title="Running in browser-local GitHub Pages preview mode"
+                className="hidden xl:inline-flex items-center px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-[11px] font-medium text-amber-300"
+              >
+                Static Preview
+              </span>
+            )}
             {/* Global Search / Command Palette trigger */}
             <button
               onClick={() => setCommandOpen(true)}
