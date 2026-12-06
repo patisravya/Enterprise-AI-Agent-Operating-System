@@ -1,11 +1,18 @@
-import React, { useState } from 'react';
-import { Cpu, Lock, Mail, User as UserIcon, Building2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Cpu, Lock, Mail, User as UserIcon, Building2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Button, Card } from '../components/ui/Primitives';
 
-export const AuthPage: React.FC = () => {
+export const AuthPage: React.FC<{
+  initialMode?: 'login' | 'register';
+  onBack?: () => void;
+}> = ({ initialMode = 'login', onBack }) => {
   const { login, register } = useApp();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -49,6 +56,16 @@ export const AuthPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#080B12] flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-100 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to ContextOS Home
+          </button>
+        )}
         <div className="text-center">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#22D3EE] flex items-center justify-center mx-auto mb-3 shadow-lg">
             <Cpu className="w-6 h-6 text-white" />

@@ -1,9 +1,10 @@
-import React from 'react';
-import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppProvider, useApp } from './context/AppContext';
 import { IS_STATIC_PAGES } from './lib/api';
 import { AppShell } from './components/layout/AppShell';
+import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -29,8 +30,20 @@ const queryClient = new QueryClient({
   },
 });
 
+const OneShotRedirect: React.FC<{ to: string; onClear: () => void }> = ({ to, onClear }) => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    onClear();
+    navigate(to, { replace: true });
+  }, [to, onClear, navigate]);
+  return null;
+};
+
 const AppRoutes: React.FC = () => {
   const { user, loadingAuth } = useApp();
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [postLoginPath, setPostLoginPath] = useState<string | null>(null);
 
   if (loadingAuth) {
     return (
@@ -41,7 +54,22 @@ const AppRoutes: React.FC = () => {
   }
 
   if (!user) {
-    return <AuthPage />;
+    if (!showAuth) {
+      return (
+        <LandingPage
+          onNavigateAuth={(mode, redirectPath) => {
+            setAuthMode(mode);
+            setPostLoginPath(redirectPath || null);
+            setShowAuth(true);
+          }}
+        />
+      );
+    }
+    return <AuthPage initialMode={authMode} onBack={() => setShowAuth(false)} />;
+  }
+
+  if (postLoginPath) {
+    return <OneShotRedirect to={postLoginPath} onClear={() => setPostLoginPath(null)} />;
   }
 
   return (
